@@ -11,8 +11,6 @@ const models = [
   "/models/gearbox.glb",
 ];
 
-models.forEach((model) => useGLTF.preload(model));
-
 function Viewer({ path }) {
   const { scene } = useGLTF(path);
 

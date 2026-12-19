@@ -64,6 +64,13 @@ export const pageMeta = {
     intro: "Оцифровуємо фізичні предмети, відновлюємо геометрію та готуємо точні 3D-моделі для подальшого друку.",
     type: "service",
   },
+  9: {
+    slug: "blog",
+    title: "Блог про 3D-друк: поради, технології та ідеї | Fergoti",
+    h1: "Блог про 3D-друк: корисні статті та поради",
+    intro: "Практичні матеріали про 3D-друк, вибір матеріалів, підготовку моделей і використання технології у реальних проєктах.",
+    type: "blog",
+  },
 };
 
 export const homeMeta = {
@@ -74,4 +81,15 @@ export const homeMeta = {
 };
 
 export const navPages = Object.entries(pageMeta).map(([page, meta]) => ({ page, ...meta }));
+
+export const blogArticles = [
+  {
+    slug: "iak-vybraty-plastyk-dlia-3d-druku",
+    date: "17.12.2026",
+    title: "Як вибрати пластик для 3D-друку: PLA, PETG чи TPU",
+    h1: "Як вибрати пластик для 3D-друку: PLA, PETG чи TPU",
+    description: "Практичний гід по матеріалах для 3D-друку: чим відрізняються PLA, PETG і TPU та який філамент підійде для вашої деталі.",
+    excerpt: "Порівнюємо PLA, PETG і TPU: міцність, гнучкість, термостійкість і простота друку для реальних задач.",
+  },
+];
 

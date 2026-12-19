@@ -4,12 +4,19 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const csvPath = path.join(root, "fergoti_clusters_title_h1_one_per_cluster.csv");
-const csv = await fs.readFile(csvPath, "utf8");
-const lines = csv.trim().split(/\r?\n/).slice(1);
+const semanticScript = path.join(root, "scripts/read-semantic-core.ps1");
+const coreJson = await new Promise((resolve, reject) => {
+  const child = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", semanticScript], { cwd: root });
+  let stdout = ""; let stderr = "";
+  child.stdout.on("data", chunk => { stdout += chunk; });
+  child.stderr.on("data", chunk => { stderr += chunk; });
+  child.on("error", reject);
+  child.on("exit", code => code === 0 ? resolve(stdout) : reject(new Error(stderr || `Semantic core reader exited with ${code}`)));
+});
+const rows = JSON.parse(coreJson);
 const groups = {};
-for (const line of lines) {
-  const [page, mainKeyword, cluster, keyword, volume, title, h1] = line.split(",");
+for (const row of rows) {
+  const { page, mainKeyword, cluster, keyword, title, h1 } = row;
   if (!groups[page]) groups[page] = { page, mainKeyword, cluster, keywords: [], title, h1 };
   groups[page].keywords.push(keyword);
 }
@@ -33,7 +40,9 @@ if (cssFile) await fs.copyFile(path.join(assets, cssFile), path.join(assets, "in
 const jsFile = (await fs.readdir(assets)).find(name => name.startsWith("index-") && name.endsWith(".js"));
 if (jsFile) await fs.copyFile(path.join(assets, jsFile), path.join(assets, "index.js"));
 
-const meta = (await import(pathToFileURL(path.join(root, "src/site.js")))).pageMeta;
+const siteData = await import(pathToFileURL(path.join(root, "src/site.js")));
+const meta = siteData.pageMeta;
+const blogArticles = siteData.blogArticles;
 for (const [page, source] of Object.entries(groups)) {
   if (!meta[page] || meta[page].title !== source.title || meta[page].h1 !== source.h1) {
     throw new Error(`SEO source mismatch for CSV cluster ${page}: update src/site.js or the CSV Title/H1 columns.`);
@@ -45,6 +54,13 @@ for (const item of Object.values(meta)) {
   const route = `/${item.slug}/`;
   routes.push(route);
   const target = path.join(dist, item.slug, "index.html");
+  await fs.mkdir(path.dirname(target), { recursive: true });
+  await fs.writeFile(target, server.renderRoute(route), "utf8");
+}
+for (const article of blogArticles) {
+  const route = `/blog/${article.slug}/`;
+  routes.push(route);
+  const target = path.join(dist, "blog", article.slug, "index.html");
   await fs.mkdir(path.dirname(target), { recursive: true });
   await fs.writeFile(target, server.renderRoute(route), "utf8");
 }
