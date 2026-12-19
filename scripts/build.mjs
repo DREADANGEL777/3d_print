@@ -4,24 +4,9 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const semanticScript = path.join(root, "scripts/read-semantic-core.ps1");
-const coreJson = await new Promise((resolve, reject) => {
-  const child = spawn("powershell.exe", ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", semanticScript], { cwd: root });
-  let stdout = ""; let stderr = "";
-  child.stdout.on("data", chunk => { stdout += chunk; });
-  child.stderr.on("data", chunk => { stderr += chunk; });
-  child.on("error", reject);
-  child.on("exit", code => code === 0 ? resolve(stdout) : reject(new Error(stderr || `Semantic core reader exited with ${code}`)));
-});
-const rows = JSON.parse(coreJson);
-const groups = {};
-for (const row of rows) {
-  const { page, mainKeyword, cluster, keyword, title, h1 } = row;
-  if (!groups[page]) groups[page] = { page, mainKeyword, cluster, keywords: [], title, h1 };
-  groups[page].keywords.push(keyword);
-}
-const generated = `export const keywordClusters = ${JSON.stringify(groups, null, 2)};\n`;
-await fs.writeFile(path.join(root, "src/generated-keywords.js"), generated, "utf8");
+// The semantic core is committed as a generated JS snapshot so Cloudflare's
+// Linux build does not depend on Windows-only PowerShell or Excel tooling.
+const { keywordClusters: groups } = await import(pathToFileURL(path.join(root, "src/generated-keywords.js")));
 
 function run(command, args) {
   return new Promise((resolve, reject) => {
