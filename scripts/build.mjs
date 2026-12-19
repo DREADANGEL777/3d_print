@@ -18,20 +18,20 @@ function run(command, args) {
 await run("npx", ["vite", "build"]);
 await run("npx", ["vite", "build", "--ssr", "src/entry-server.jsx", "--outDir", "dist/server"]);
 const dist = path.join(root, "dist");
-async function findFile(directory, fileName) {
+async function findServerEntry(directory) {
   const entries = await fs.readdir(directory, { withFileTypes: true });
   for (const entry of entries) {
     const fullPath = path.join(directory, entry.name);
-    if (entry.isFile() && entry.name === fileName) return fullPath;
+    if (entry.isFile() && /^entry-server(?:-[^/]+)?\.(?:js|mjs|cjs)$/.test(entry.name)) return fullPath;
     if (entry.isDirectory()) {
-      const found = await findFile(fullPath, fileName);
+      const found = await findServerEntry(fullPath);
       if (found) return found;
     }
   }
   return null;
 }
 const serverRoot = path.join(dist, "server");
-const serverEntry = (await findFile(serverRoot, "entry-server.js")) || (await findFile(serverRoot, "entry-server.mjs")) || (await findFile(serverRoot, "entry-server.cjs"));
+const serverEntry = await findServerEntry(serverRoot);
 if (!serverEntry) throw new Error("SSR build did not produce an entry-server module in dist/server.");
 const server = await import(pathToFileURL(serverEntry));
 const assets = path.join(dist, "assets");
