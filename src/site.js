@@ -33,6 +33,12 @@ export const PAGES = {
   "/blog/iak-vybraty-plastyk-dlia-3d-druku/": { label: "PLA, PETG чи TPU: що обрати", blurb: "Порівняння популярних філаментів для реальних задач." },
 };
 
+export const HIDDEN_NAV_PATHS = new Set([
+  "/plastyk-dlia-3d-druku/",
+  "/yak-korystuvatysia-3d-prynterom/",
+  "/3d-skaner/",
+]);
+
 export function pageLink(path) {
   const page = PAGES[path];
   if (!page) throw new Error(`site.js: ${path} is not registered in PAGES`);
@@ -49,6 +55,6 @@ export const NAV = [
 ];
 
 export const FOOTER_GROUPS = [
-  { title: "Послуги", paths: ["/3d-druk-poslugy/", "/3d-modeliuvannia/", "/3d-skaner/"] },
-  { title: "База знань", paths: ["/3d-druk/", "/sho-take-3d-druk/", "/3d-pryntery/", "/yak-korystuvatysia-3d-prynterom/", "/plastyk-dlia-3d-druku/", "/blog/"] },
+  { title: "Послуги", paths: ["/3d-druk-poslugy/", "/3d-modeliuvannia/"] },
+  { title: "База знань", paths: ["/3d-druk/", "/sho-take-3d-druk/", "/3d-pryntery/", "/blog/"] },
 ];

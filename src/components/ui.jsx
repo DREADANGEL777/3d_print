@@ -1,5 +1,5 @@
 // Small building blocks shared by pages.
-import { SITE, pageLink } from "../site.js";
+import { SITE, pageLink, HIDDEN_NAV_PATHS } from "../site.js";
 import { CONTACT } from "../images.js";
 
 // <img> with explicit width/height. Below-the-fold by default (lazy);
@@ -37,7 +37,7 @@ export function Breadcrumbs({ trail }) {
 
 export function PageHero({ trail, eyebrow, title, lead, keywords, background, className = "" }) {
   const style = background
-    ? { backgroundImage: `linear-gradient(to bottom, transparent 70%, rgba(16,17,15,.9) 100%), url(${background.src})` }
+    ? { backgroundImage: `url(${background.src})` }
     : undefined;
   return (
     <section className={`inner-hero${background ? " inner-hero--print" : ""} ${className}`.trim()} style={style}>
@@ -72,7 +72,7 @@ export function RelatedAside({ paths, title = "Також корисно" }) {
     <aside>
       <div className="side-card">
         <p className="eyebrow">{title}</p>
-        {paths.map((path) => (
+        {paths.filter((path) => !HIDDEN_NAV_PATHS.has(path)).map((path) => (
           <a key={path} href={path}>
             {pageLink(path).label} <span aria-hidden="true">→</span>
           </a>

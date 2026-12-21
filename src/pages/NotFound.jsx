@@ -9,7 +9,7 @@ export const meta = {
   description: "Такої сторінки немає. Перейдіть на головну або оберіть потрібний розділ: 3D-друк, моделювання, сканування чи блог.",
 };
 
-const LINKS = ["/", "/3d-druk-poslugy/", "/3d-modeliuvannia/", "/3d-skaner/", "/blog/"];
+const LINKS = ["/", "/3d-druk-poslugy/", "/3d-modeliuvannia/", "/blog/"];
 
 export default function NotFound() {
   return (

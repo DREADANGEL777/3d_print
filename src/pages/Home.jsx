@@ -21,7 +21,6 @@ export const meta = {
 const SERVICES = [
   ["01", "3D-друк", "Деталі, прототипи, фігурки та функціональні вироби.", "/3d-druk-poslugy/"],
   ["02", "3D-моделювання", "Створення та підготовка моделей до друку.", "/3d-modeliuvannia/"],
-  ["03", "3D-сканування", "Оцифрування об’єктів і реверс-інжиніринг.", "/3d-skaner/"],
 ];
 
 const STEPS = [
@@ -30,7 +29,7 @@ const STEPS = [
   ["03", "Виробництво", "друк, контроль, видача"],
 ];
 
-const GUIDES = [2, 3, 4, 5].map((n) => ({ path: CLUSTERS[n].path, ...cluster(n) }));
+const GUIDES = [2, 3, 4].map((n) => ({ path: CLUSTERS[n].path, ...cluster(n) }));
 
 export default function Home() {
   return (
