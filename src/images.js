@@ -11,6 +11,16 @@ export const HEROES = {
   printers: img("heroes/printers.webp", 1672, 941),
   modeling: img("heroes/modeling.webp", 1672, 941),
   blog: img("heroes/blog.webp", 1672, 941),
+  // No photo yet: null shows the dark placeholder background. To add one, put the
+  // file in public/images/heroes/ and replace null, e.g.
+  //   parts: img("heroes/parts.webp", 1672, 941),
+  parts: img("heroes/printing-pieces.webp", 1672, 941), // /3d-druk-detalei/
+  prototypes: img("heroes/prototypes.webp", 1672, 941), // /3d-druk-prototypiv/
+  souvenirs: img("heroes/3d-toys.webp", 1672, 941), // /3d-druk-suveniriv/
+  materials: img("heroes/which-material.webp", 1672, 941), // /plastyk-dlia-3d-druku/
+  cities: null, // /3d-druk-ukraina/
+  prepareModel: null, // /blog/iak-pidhotuvaty-model-do-3d-druku/
+  plasticGuide: null, // /blog/iak-vybraty-plastyk-dlia-3d-druku/
 };
 
 export const SERVICES = {
@@ -22,16 +32,17 @@ export const SERVICES = {
   prototypes: img("services/prototypes.webp", 600, 271),
   technical: img("services/technical-parts.webp", 500, 395),
   modeling: img("services/modeling.webp", 700, 467),
+  educational_1: img("services/1.webp", 500, 500),
+  miniatures_1: img("services/2.webp", 500, 500),
 };
 
 export const TOPICS = {
   applications: img("topics/print-applications.webp", 1100, 734),
   gears: img("topics/gear-layers.webp", 1100, 620),
   organizer: img("topics/organizer.webp", 1100, 734),
-  sliced: img("topics/sliced-parts.webp", 505, 215),
-  vase: img("topics/vase-layers.webp", 472, 395),
   modeling: img("topics/modeling-workspace.webp", 1100, 734),
   purpleVase: img("topics/purple-vase.webp", 1100, 734),
+  gears_1: img("services/3.webp", 1100, 734),
 };
 
 export const BLOG = {

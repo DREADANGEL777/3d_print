@@ -1,6 +1,6 @@
-// CSV cluster 3 — content in src/clusters.js
+// CSV cluster 10 — content in src/clusters.jsx
 import { clusterPage } from "../components/ClusterPage.jsx";
 
-const { meta, Page } = clusterPage(3);
+const { meta, Page } = clusterPage(10);
 export { meta };
 export default Page;

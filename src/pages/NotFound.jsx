@@ -6,14 +6,14 @@ export const meta = {
   notFound: true,
   noindex: true,
   title: "Сторінку не знайдено | Fergoti",
-  description: "Такої сторінки немає. Перейдіть на головну або оберіть потрібний розділ: 3D-друк, моделювання, сканування чи блог.",
+  description: "Такої сторінки немає. Перейдіть на головну або оберіть потрібний розділ: 3D-друк, ціни, моделювання чи блог.",
 };
 
-const LINKS = ["/", "/3d-druk-poslugy/", "/3d-modeliuvannia/", "/blog/"];
+const LINKS = ["/", "/3d-druk-tsina/", "/3d-modeliuvannia/", "/blog/"];
 
 export default function NotFound() {
   return (
-    <section className="inner-hero not-found">
+    <section className="inner-hero inner-hero--print not-found">
       <div className="container narrow">
         <p className="eyebrow">Помилка 404</p>
         <h1>Сторінку не знайдено</h1>

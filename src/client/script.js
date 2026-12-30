@@ -90,12 +90,12 @@ if (viewers.length) {
 /* Order form ------------------------------------------------------------- */
 const contact = document.querySelector("[data-contact-form]");
 if (contact) {
-  const ALLOWED = ["png", "jpg", "jpeg", "doc", "docx", "stl", "3mf", "amf", "glb", "gltf"];
   const MAX_FILES = 5;
   const MAX_SIZE = 50 * 1024 * 1024;
 
   const form = contact.querySelector("form");
   const input = form.querySelector('input[type="file"]');
+  const allowed = input.accept.split(",");
   const dropzone = form.querySelector("[data-dropzone]");
   const list = form.querySelector("[data-file-list]");
   const errorBox = form.querySelector("[data-form-error]");
@@ -113,7 +113,19 @@ if (contact) {
     errorBox.hidden = !message;
   };
 
+  // Two either/or rules: phone or email, description or file. Filling in one
+  // makes the other optional. The browser shows these messages like its own.
+  const { phone, email, message } = form.elements;
+  const hasText = (field) => field.value.trim() !== "";
+  const updateRequired = () => {
+    phone.setCustomValidity(hasText(phone) || hasText(email) ? "" : "Вкажіть телефон або email.");
+    message.setCustomValidity(hasText(message) || files.length ? "" : "Опишіть завдання або додайте файл.");
+  };
+  form.addEventListener("input", updateRequired);
+  updateRequired();
+
   const renderFiles = (progress = {}) => {
+    updateRequired();
     list.replaceChildren(
       ...files.map((file, index) => {
         const item = document.createElement("li");
@@ -146,9 +158,9 @@ if (contact) {
     if (files.length + incoming.length > MAX_FILES) return showError(`Можна додати не більше ${MAX_FILES} файлів.`);
     const problems = [];
     for (const file of incoming) {
-      const ext = file.name.split(".").pop().toLowerCase();
-      if (!ALLOWED.includes(ext)) problems.push(`${file.name}: недопустимий формат`);
-      else if (file.size > MAX_SIZE) problems.push(`${file.name}: файл більший за 50 MB`);
+      const ext = `.${file.name.split(".").pop().toLowerCase()}`;
+      if (!file.type.startsWith("image/") && !allowed.includes(ext)) problems.push(`${file.name}: недопустимий формат`);
+      else if (file.size > MAX_SIZE) problems.push(`${file.name}: файл більший за 50 МБ`);
       else files.push(file);
     }
     if (problems.length) showError(problems.join(". ") + ".");
@@ -176,10 +188,9 @@ if (contact) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (form.botcheck.checked) return;
-    if (!files.length) return showError("Додайте хоча б один файл: модель, креслення або фото.");
     showError("");
     submit.disabled = true;
-    submit.textContent = "Завантаження…";
+    submit.textContent = files.length ? "Завантаження…" : "Надсилаємо…";
     const progress = {};
     try {
       const { uploadFile, saveLead } = await loadLead();
@@ -193,8 +204,9 @@ if (contact) {
       }
       await saveLead({
         name: form.name.value.trim(),
-        phone: form.phone.value.trim(),
-        message: form.message.value.trim(),
+        phone: phone.value.trim(),
+        email: email.value.trim(),
+        message: message.value.trim(),
         files: uploaded,
       });
       files = [];

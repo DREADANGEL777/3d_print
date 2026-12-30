@@ -4,32 +4,36 @@ import { Img, SectionHead } from "./ui.jsx";
 import { SERVICES } from "../images.js";
 import { ARTICLES, formatDate } from "../blog.js";
 
+// [image, name, text, href?]; with href the whole card is a link.
 const SERVICE_ITEMS = [
-  [SERVICES.miniatures, "Мініатюри та фігурки", "Деталізовані моделі для колекцій, ігор і подарунків."],
-  [SERVICES.functional, "Функціональні деталі", "Корпуси, кріплення, запчастини та прототипи."],
-  [SERVICES.educational, "Освітні моделі", "Анатомічні, архітектурні та демонстраційні моделі."],
-  [SERVICES.accessories, "Аксесуари", "Кастомні прикраси, брелоки та індивідуальні вироби."],
-  [SERVICES.decor, "Декор для дому", "Вази, предмети інтер’єру та унікальні декоративні форми."],
-  [SERVICES.prototypes, "Прототипи", "Швидка перевірка конструкцій до серійного виробництва."],
-  [SERVICES.technical, "Технічні деталі", "Шестерні, механізми та замінні компоненти."],
-  [SERVICES.modeling, "3D-моделювання", "Підготовка моделей за кресленнями, фото або ескізом."],
+  [SERVICES.functional, "Функціональні деталі", "Корпуси, кріплення та запчастини.", "/3d-druk-detalei/"],
+  [SERVICES.technical, "Технічні деталі", "Шестерні, механізми та замінні компоненти.", "/3d-druk-detalei/"],
+  [SERVICES.prototypes, "Прототипи", "Перевірка конструкції до серійного виробництва.", "/3d-druk-prototypiv/"],
+  [SERVICES.educational, "Освітні моделі", "Анатомічні, архітектурні та демонстраційні моделі.", "/3d-druk-modelei/"],
+  [SERVICES.miniatures, "Мініатюри та фігурки", "Деталізовані моделі для колекцій, ігор і подарунків.", "/3d-druk-suveniriv/"],
+  [SERVICES.accessories, "Аксесуари", "Прикраси, брелоки та індивідуальні вироби.", "/3d-druk-suveniriv/"],
+  [SERVICES.decor, "Декор для дому", "Вази, предмети інтер’єру та декоративні форми.", "/3d-druk-suveniriv/"],
+  [SERVICES.modeling, "3D-моделювання", "Моделі за кресленнями, фото або ескізом.", "/3d-modeliuvannia/"],
 ];
 
-export function ServiceGallery({ items = SERVICE_ITEMS, title = "Що можна надрукувати" }) {
+export function ServiceGallery({ items = SERVICE_ITEMS, title = "Що можна надрукувати", text = "Від мініатюри до технічної деталі — підберемо матеріал і технологію під результат." }) {
   return (
     <section className="asset-gallery section">
       <div className="container">
-        <SectionHead eyebrow="Приклади робіт" title={title} text="Від мініатюри до технічної деталі — підберемо матеріал і технологію під результат." />
-        <div className="asset-gallery__grid">
-          {items.map(([image, name, text]) => (
-            <article className="asset-card" key={name} data-reveal>
+        <SectionHead eyebrow="Напрями друку" title={title} text={text} />
+        <div className={`asset-gallery__grid${items.length === 3 ? " asset-gallery__grid--3" : ""}`}>
+          {items.map(([image, name, about, href]) => {
+            const Card = href ? "a" : "article";
+            return (
+            <Card className="asset-card" key={name} href={href} data-reveal>
               <Img image={image} alt={name} />
               <div>
                 <h3>{name}</h3>
-                <p>{text}</p>
+                <p>{about}</p>
               </div>
-            </article>
-          ))}
+            </Card>
+            );
+          })}
         </div>
       </div>
     </section>
@@ -103,7 +107,7 @@ export function BlogArchive({ articles = ARTICLES }) {
           className="blog-archive__heading"
           eyebrow="Fergoti / Blog"
           title="Останні статті"
-          text="Матеріали про 3D-друк, матеріали, сканування та нові можливості для ваших проєктів."
+          text="Розбираємо матеріали, підготовку моделей і типові помилки перед друком."
         />
         <div className="blog-grid">
           {articles.map((article) => (

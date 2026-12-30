@@ -2,7 +2,7 @@
    Base layer first, then the "graphite + orange" theme layer and page-specific
    additions; later rules intentionally override earlier ones.
    Breakpoints: 1024px, 800px (phone layout + mobile menu), 600px, 480px.
-   DM Mono is loaded from <head> (non-blocking); body text uses the system/Inter stack. */
+   System fonts only: no web font is downloaded. */
 
 /* Tokens ------------------------------------------------------------------ */
 :root {
@@ -15,7 +15,7 @@
   --warm: #ffb941;
   --max: 1180px;
   --radius: 14px;
-  --mono: 'DM Mono', monospace;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   color: var(--text);
   background: var(--bg);
@@ -647,7 +647,7 @@ body {
   font-weight: 600;
 }
 
-.contact-order input[type=text], .contact-order input[type=tel], .contact-order textarea {
+.contact-order input[type=text], .contact-order input[type=tel], .contact-order input[type=email], .contact-order textarea {
   width: 100%;
   background: #12141a;
   border: 1px solid var(--line);
@@ -1096,34 +1096,6 @@ body {
   cursor: grabbing;
 }
 
-.model-slider__arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 2;
-  transform: translateY(-50%);
-  width: 46px;
-  height: 46px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: #12141acc;
-  color: #eef0f4;
-  font-size: 28px;
-  cursor: pointer;
-}
-
-.model-slider__arrow:hover {
-  border-color: var(--acid);
-  color: var(--acid);
-}
-
-.model-slider__arrow--prev {
-  left: 16px;
-}
-
-.model-slider__arrow--next {
-  right: 16px;
-}
-
 .model-slider__hint {
   position: absolute;
   left: 50%;
@@ -1452,10 +1424,6 @@ body {
   font-size: 12px;
 }
 
-.blog-article-hero .breadcrumbs {
-  margin-bottom: 44px;
-}
-
 .blog-article {
   padding-top: 72px;
 }
@@ -1478,10 +1446,10 @@ body {
 }
 
 .blog-article h2 {
-  font-size: clamp(30px,5vw,52px);
-  line-height: 1.08;
-  letter-spacing: -.05em;
-  margin: 18px 0;
+  font-size: clamp(25px,3.4vw,36px);
+  line-height: 1.15;
+  letter-spacing: -.04em;
+  margin: 46px 0 14px;
 }
 
 .blog-article h3 {
@@ -1505,18 +1473,6 @@ body {
   .blog-card__image {
     aspect-ratio: 1.5;
   }
-}
-
-.blog-article-hero h1 {
-  max-width: 900px;
-  color: #ff4b16;
-  text-align: center;
-  margin-left: auto;
-  margin-right: auto;
-}
-
-.blog-article-hero .breadcrumbs {
-  margin-bottom: 42px;
 }
 
 .blog-article__lead {
@@ -1551,7 +1507,9 @@ body {
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  background-color: #181c17;
+  background-color: #14171e;
+  /* Placeholder; a page's photo replaces it (inline background-image). */
+  background-image: radial-gradient(circle at 82% 38%, rgba(245,166,35,.16), transparent 42%), linear-gradient(115deg, #12141a 35%, #262d3b);
   display: flex;
   align-items: flex-end;
   padding: clamp(72px, 8vw, 124px) 0 clamp(56px, 7vw, 96px);
@@ -1603,12 +1561,6 @@ body {
 .inner-hero--print .container > .breadcrumbs a {
   color: var(--acid);
   text-decoration: none;
-}
-
-.inner-hero--print .container > .breadcrumbs a::after {
-  content: "/";
-  color: rgba(255, 255, 255, .7);
-  margin-left: 12px;
 }
 
 .inner-hero--print .container > .eyebrow {
@@ -1945,3 +1897,124 @@ img {
   }
 }
 
+/* Long-form copy: lists, links and tables in cluster pages and articles ---- */
+.copy-block ul, .copy-block ol {
+  max-width: 700px;
+  margin: 0 0 1.2rem;
+  padding-left: 22px;
+  color: var(--muted);
+}
+
+.copy-block li {
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.copy-block li::marker {
+  color: var(--acid);
+}
+
+.copy-block strong {
+  color: var(--text);
+}
+
+.copy-block > :last-child {
+  margin-bottom: 0;
+}
+
+.text-link, .copy-block p a, .copy-block li a, .blog-article p a {
+  color: var(--acid);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.text-link:hover, .copy-block p a:hover, .copy-block li a:hover, .blog-article p a:hover {
+  color: var(--warm);
+}
+
+/* Grid items default to min-width: auto, so a wide table would stretch the page. */
+.article-layout > * {
+  min-width: 0;
+}
+
+.copy-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 60px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 0 0 1.4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.table-wrap table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.table-wrap th, .table-wrap td {
+  padding: 13px 18px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+
+.table-wrap td {
+  min-width: 150px;
+  color: var(--muted);
+}
+
+.table-wrap th {
+  color: var(--text);
+}
+
+.table-wrap thead th {
+  color: var(--acid);
+  font: 500 12px var(--mono);
+}
+
+.table-wrap tbody tr:last-child > * {
+  border-bottom: 0;
+}
+
+.asset-gallery__grid--3 {
+  grid-template-columns: repeat(3,1fr);
+}
+
+.asset-gallery__grid--3 .asset-card img {
+  height: 230px;
+}
+
+@media(max-width:800px) {
+  .copy-columns {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media(max-width:600px) {
+  .asset-gallery__grid--3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+.inner-hero h1, .section h2 {
+  text-wrap: balance;
+}
+
+/* Article titles are longer than page titles. */
+.inner-hero--print.blog-article-hero .container > h1 {
+  font-size: clamp(36px, 4.6vw, 66px);
+  line-height: 1.02;
+}
+
+.contact-form-hint {
+  margin: 0;
+  font-size: 13px;
+}

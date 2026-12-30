@@ -1,5 +1,5 @@
 // Small building blocks shared by pages.
-import { SITE, pageLink, HIDDEN_NAV_PATHS } from "../site.js";
+import { SITE, pageLink } from "../site.js";
 import { CONTACT } from "../images.js";
 
 // <img> with explicit width/height. Below-the-fold by default (lazy);
@@ -35,20 +35,22 @@ export function Breadcrumbs({ trail }) {
   );
 }
 
-export function PageHero({ trail, eyebrow, title, lead, keywords, background, className = "" }) {
+// One look for every inner page. background: an image from images.js; without it
+// CSS shows a dark placeholder. facts: 2–4 short strings under the lead.
+export function PageHero({ trail, eyebrow, title, lead, facts, background, className = "" }) {
   const style = background
     ? { backgroundImage: `url(${background.src})` }
     : undefined;
   return (
-    <section className={`inner-hero${background ? " inner-hero--print" : ""} ${className}`.trim()} style={style}>
+    <section className={`inner-hero inner-hero--print ${className}`.trim()} style={style}>
       <div className="container narrow">
         <Breadcrumbs trail={trail} />
         {eyebrow && <p className="eyebrow">{eyebrow}</p>}
         <h1>{title}</h1>
         {lead && <p className="lead">{lead}</p>}
-        {keywords?.length > 0 && (
-          <ul className="keyword-pills" aria-label="Тематичні запити">
-            {keywords.map((keyword) => <li key={keyword}>{keyword}</li>)}
+        {facts?.length > 0 && (
+          <ul className="keyword-pills" aria-label="Коротко">
+            {facts.map((fact) => <li key={fact}>{fact}</li>)}
           </ul>
         )}
       </div>
@@ -66,13 +68,34 @@ export function SectionHead({ eyebrow, title, text, className = "" }) {
   );
 }
 
+// Scrolls sideways on phones, so the page itself never does.
+export function DataTable({ head, rows }) {
+  return (
+    <div className="table-wrap" role="region" aria-label={`Таблиця: ${head.filter(Boolean).join(", ")}`} tabIndex={0}>
+      <table>
+        <thead>
+          <tr>{head.map((cell, index) => (cell ? <th key={index} scope="col">{cell}</th> : <td key={index} />))}</tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, ...cells]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              {cells.map((cell, index) => <td key={index}>{cell}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 // Side card with 3–5 related pages; labels come from PAGES in site.js.
 export function RelatedAside({ paths, title = "Також корисно" }) {
   return (
     <aside>
       <div className="side-card">
         <p className="eyebrow">{title}</p>
-        {paths.filter((path) => !HIDDEN_NAV_PATHS.has(path)).map((path) => (
+        {paths.map((path) => (
           <a key={path} href={path}>
             {pageLink(path).label} <span aria-hidden="true">→</span>
           </a>
@@ -102,7 +125,13 @@ export function Faq({ items, title = "Часті запитання" }) {
   );
 }
 
-const ACCEPT = ["png", "jpg", "jpeg", "doc", "docx", "stl", "3mf", "amf", "glb", "gltf"].map((ext) => `.${ext}`).join(",");
+// The one list of allowed files; client/script.js reads it from the input's accept.
+// image/* covers every image type; the image extensions after it are formats that
+// some browsers report without a type.
+const ACCEPT = [
+  "image/*", ".heic", ".heif", ".avif", ".webp", ".tif", ".tiff", ".bmp", ".svg", ".psd", ".dng", ".jxl",
+  ".doc", ".docx", ".stl", ".step", ".stp", ".obj", ".3mf", ".amf", ".glb", ".gltf",
+].join(",");
 
 // Order form. script.js handles file selection and submission (uploads go to
 // Cloudinary, the lead to Firestore; both load only when the form is used).
@@ -122,10 +151,13 @@ function ContactForm() {
         <form>
           <input type="checkbox" name="botcheck" className="contact-honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" />
           <label>Ім’я<input name="name" type="text" placeholder="Ваше ім’я" autoComplete="name" required /></label>
-          <label>Телефон<input name="phone" type="tel" placeholder="+38 (0__) ___-__-__" autoComplete="tel" required /></label>
+          <p className="contact-form-hint">Залиште телефон або email — як вам зручніше.</p>
+          <label>Телефон<input name="phone" type="tel" placeholder="+38 (0__) ___-__-__" autoComplete="tel" /></label>
+          <label>Email<input name="email" type="email" placeholder="name@example.com" autoComplete="email" /></label>
+          <p className="contact-form-hint">Опишіть завдання або додайте файл — достатньо чогось одного.</p>
           <label>Опис завдання<textarea name="message" rows={4} placeholder="Що потрібно надрукувати або змоделювати?" /></label>
           <label className="upload-box" data-dropzone>
-            <span>Перетягніть файли сюди або оберіть їх (до 5 файлів, до 50 MB кожен)</span>
+            <span>Перетягніть файли сюди або оберіть їх: STL, STEP, OBJ, 3MF, DOC або будь-які зображення (до 5 файлів, до 50 МБ кожен)</span>
             <input type="file" name="files" multiple accept={ACCEPT} />
           </label>
           <ul className="file-list" data-file-list aria-live="polite" />

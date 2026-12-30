@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { parseClusters } from "../src/csv.js";
 
-const CSV_FILE = "fergoti_clusters_with_blog.csv";
+const CSV_FILE = "fergoti-semantic-core-meta.csv";
 
 const decode = (text) =>
   text
@@ -33,9 +33,7 @@ function parsePage(html) {
   const description = decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1] ?? "").trim();
   const h1s = [...html.matchAll(/<h1[^>]*>([\s\S]*?)<\/h1>/g)].map((m) => stripTags(m[1]));
   const body = html.match(/<body[^>]*>([\s\S]*)<\/body>/)?.[1] ?? "";
-  // The keyword pills list the cluster's queries verbatim; leave them out so the
-  // check reports keywords that real copy doesn't cover yet.
-  const copy = body.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<ul class="keyword-pills"[\s\S]*?<\/ul>/g, " ");
+  const copy = body.replace(/<script[\s\S]*?<\/script>/g, " ");
   const ids = [...body.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
   const imgsWithoutAlt = [...body.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/\salt="/.test(tag));
   const imgsWithoutSize = [...body.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !/\swidth="/.test(tag) || !/\sheight="/.test(tag));
@@ -53,7 +51,7 @@ export async function seoCheck({ root, dist, routes }) {
   console.log(`\nSEO check against ${CSV_FILE}:`);
 
   for (const [page, entry] of Object.entries(clusters)) {
-    if (!entry.title || !entry.h1) error(`cluster ${page}`, "no Title or H1 in the CSV");
+    if (!entry.title || !entry.h1 || !entry.description) error(`cluster ${page}`, "no title, h1 or description in the CSV");
     if (!routes.some((route) => String(route.csvPage) === page)) error(`cluster ${page}`, `no page has csvPage: ${page}`);
   }
 
@@ -94,6 +92,7 @@ export async function seoCheck({ root, dist, routes }) {
     }
     if (page.title !== entry.title) error(where, `title "${page.title}" ≠ CSV "${entry.title}"`);
     if (page.h1s[0] !== undefined && page.h1s[0] !== entry.h1) error(where, `h1 "${page.h1s[0]}" ≠ CSV "${entry.h1}"`);
+    if (page.description !== entry.description) error(where, `description "${page.description}" ≠ CSV "${entry.description}"`);
 
     const main = norm(entry.mainKeyword);
     for (const [field, value] of [["title", page.title], ["H1", page.h1s[0] ?? ""], ["description", page.description]]) {

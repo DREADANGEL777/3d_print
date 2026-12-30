@@ -17,14 +17,18 @@ import { MeshoptDecoder } from "three/examples/jsm/libs/meshopt_decoder.module.j
 
 // Models in public/models are meshopt-compressed and quantized, with WebP
 // textures (npx @gltf-transform/cli optimize in.glb out.glb --compress meshopt
-// --texture-compress webp --simplify false).
+// --texture-compress webp --simplify false). Dense CAD exports such as
+// gearbox.glb also use --simplify true --simplify-ratio 0 --simplify-error 0.0002.
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 
 function disposeModel(model) {
   model?.traverse((child) => {
     if (!child.isMesh) return;
     child.geometry.dispose();
-    (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => material.dispose());
+    (Array.isArray(child.material) ? child.material : [child.material]).forEach((material) => {
+      Object.values(material).forEach((value) => value?.isTexture && value.dispose());
+      material.dispose();
+    });
   });
 }
 
@@ -45,6 +49,7 @@ export function mountViewer(root) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // lights and model are static: one pass per model
   renderer.domElement.setAttribute("aria-label", "Інтерактивна 3D-модель");
   stage.prepend(renderer.domElement);
 
@@ -109,6 +114,8 @@ export function mountViewer(root) {
           child.material.side = DoubleSide;
         });
         scene.add(current);
+        renderer.shadowMap.needsUpdate = true;
+        invalidate();
         status.hidden = true;
         hint.hidden = false;
       },
@@ -121,38 +128,38 @@ export function mountViewer(root) {
     );
   }
 
+  // Draw only when something changed (model, size, camera) and the viewer is on
+  // screen. After a drag, damping keeps update() returning true until it settles.
+  let visible = true;
+  let frame = 0;
+  function invalidate() {
+    if (!frame && visible && !document.hidden) frame = requestAnimationFrame(draw);
+  }
+  function draw() {
+    const moving = controls.update();
+    renderer.render(scene, camera);
+    frame = 0;
+    if (moving) invalidate();
+  }
+  controls.addEventListener("change", invalidate);
+  renderer.domElement.addEventListener("webglcontextrestored", invalidate);
+  document.addEventListener("visibilitychange", invalidate);
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    invalidate();
+  }).observe(root);
+
+  // Resizing clears the canvas, so redraw afterwards.
   const resize = () => {
     const width = stage.clientWidth || 600;
     const height = stage.clientHeight || 420;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
+    invalidate();
   };
   resize();
   new ResizeObserver(resize).observe(stage);
-
-  // Render only while the viewer is on screen and the tab is visible.
-  let visible = true;
-  let frame = 0;
-  const loop = () => {
-    controls.update();
-    renderer.render(scene, camera);
-    frame = requestAnimationFrame(loop);
-  };
-  const updateLoop = () => {
-    const run = visible && !document.hidden;
-    if (run && !frame) loop();
-    if (!run && frame) {
-      cancelAnimationFrame(frame);
-      frame = 0;
-    }
-  };
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    updateLoop();
-  }).observe(root);
-  document.addEventListener("visibilitychange", updateLoop);
-  updateLoop();
 
   if (dots) {
     dots.hidden = false;

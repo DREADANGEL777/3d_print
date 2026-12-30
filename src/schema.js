@@ -60,8 +60,10 @@ export function article({ path, title, description, image, published, updated })
   };
 }
 
-export function homeSchema({ path, title, description }) {
-  return [organization(), website(), webPage({ path, title, description })];
+export function homeSchema({ path, title, description, faqItems, extra = [] }) {
+  const nodes = [organization(), website(), webPage({ path, title, description })];
+  if (faqItems?.length) nodes.push(faqPage(faqItems));
+  return [...nodes, ...extra];
 }
 
 // Inner pages: WebPage + BreadcrumbList (+ FAQPage, + extra nodes such as Service or Article).

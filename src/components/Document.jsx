@@ -1,10 +1,6 @@
 // The page shell: <html>, the whole <head>, header with mobile menu, footer.
 import { SITE, SITE_URL, NAV, FOOTER_GROUPS, pageLink } from "../site.js";
 
-// Replaced with raw HTML after rendering (React can't render inline onload).
-export const FONT_MARKER = '<meta name="x-font-stylesheet"/>';
-export const FONT_URL = "https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&display=swap";
-
 function jsonLd(nodes) {
   return JSON.stringify({ "@context": "https://schema.org", "@graph": nodes }).replace(/</g, "\\u003c");
 }
@@ -71,7 +67,7 @@ export default function Document({ meta, assets, children }) {
         {canonical && <link rel="canonical" href={canonical} />}
         <meta name="theme-color" content={SITE.themeColor} />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="icon" href="/favicon-96x96.png" sizes="96x96" type="image/png" />
+        <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
         <link rel="shortcut icon" href="/favicon.ico" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
@@ -92,9 +88,6 @@ export default function Document({ meta, assets, children }) {
         <meta name="twitter:image" content={`${SITE_URL}${image.src}`} />
 
         {meta.preloadImage && <link rel="preload" as="image" href={meta.preloadImage} fetchPriority="high" />}
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <meta name="x-font-stylesheet" />
         {assets.css.map((href) => <link key={href} rel="stylesheet" href={href} />)}
         {/* Lets CSS hide JS-only states (reveal, mobile menu) only when the script will run. */}
         <script dangerouslySetInnerHTML={{ __html: 'document.documentElement.classList.add("js")' }} />

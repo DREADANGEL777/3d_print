@@ -1,8 +1,9 @@
 // Plain JS (no Vite features), so both the site and Node scripts can use it.
 // The keyword CSV has the columns:
-//   page,main_keyword,cluster,keyword,volume,Title,H1
+//   page,main_keyword,cluster,keyword,volume,title,h1,description
+// Column names are matched case-insensitively.
 // Separator `,` or `;` (detected from the header); "quoted" cells may contain it.
-// Title and H1 are filled in on one row of each cluster.
+// Title, H1 and description may be on every row of a cluster or on just one.
 
 function splitLine(line, sep) {
   const cells = [];
@@ -25,7 +26,7 @@ function splitLine(line, sep) {
 export function parseClusters(text) {
   const lines = text.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
   const sep = lines[0].includes(";") ? ";" : ",";
-  const header = splitLine(lines.shift(), sep);
+  const header = splitLine(lines.shift(), sep).map((name) => name.toLowerCase());
   const col = (name) => {
     const index = header.indexOf(name);
     if (index === -1) throw new Error(`Keyword CSV: column "${name}" is missing`);
@@ -37,8 +38,9 @@ export function parseClusters(text) {
     cluster: col("cluster"),
     keyword: col("keyword"),
     volume: col("volume"),
-    title: col("Title"),
-    h1: col("H1"),
+    title: col("title"),
+    h1: col("h1"),
+    description: col("description"),
   };
 
   const clusters = {};
@@ -52,10 +54,12 @@ export function parseClusters(text) {
       cluster: cells[c.cluster],
       title: "",
       h1: "",
+      description: "",
       keywords: [],
     });
     if (cells[c.title]) entry.title = cells[c.title];
     if (cells[c.h1]) entry.h1 = cells[c.h1];
+    if (cells[c.description]) entry.description = cells[c.description];
     if (cells[c.keyword]) entry.keywords.push({ keyword: cells[c.keyword], volume: Number(cells[c.volume]) || 0 });
   }
   return clusters;

@@ -1,7 +1,7 @@
 // Every file in src/pages/ is a route: it exports `meta` and a default component.
 // Used by the build (scripts/build.mjs) and by the dev server (vite.config.js).
 import { renderToStaticMarkup } from "react-dom/server";
-import Document, { FONT_MARKER, FONT_URL } from "./components/Document.jsx";
+import Document from "./components/Document.jsx";
 
 const modules = import.meta.glob("./pages/**/*.jsx", { eager: true });
 
@@ -27,17 +27,13 @@ for (const page of pages) {
   byPath.set(page.meta.path, page);
 }
 
-const FONT_HTML =
-  `<link rel="preload" as="style" href="${FONT_URL}" onload="this.onload=null;this.rel='stylesheet'"/>` +
-  `<noscript><link rel="stylesheet" href="${FONT_URL}"/></noscript>`;
-
 function render({ meta, Page }, assets) {
   const html = renderToStaticMarkup(
     <Document meta={meta} assets={assets}>
       <Page />
     </Document>,
   );
-  return "<!doctype html>" + html.replace(FONT_MARKER, FONT_HTML);
+  return "<!doctype html>" + html;
 }
 
 // assets: { css: string[], js: string[] }
