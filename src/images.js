@@ -18,7 +18,7 @@ export const HEROES = {
   prototypes: img("heroes/prototypes.webp", 1672, 941), // /3d-druk-prototypiv/
   souvenirs: img("heroes/3d-toys.webp", 1672, 941), // /3d-druk-suveniriv/
   materials: img("heroes/which-material.webp", 1672, 941), // /plastyk-dlia-3d-druku/
-  cities: null, // /3d-druk-ukraina/
+  cities: img("heroes/cities.webp", 1672, 941), // /3d-druk-ukraina/
   prepareModel: null, // /blog/iak-pidhotuvaty-model-do-3d-druku/
   plasticGuide: null, // /blog/iak-vybraty-plastyk-dlia-3d-druku/
 };
@@ -34,6 +34,7 @@ export const SERVICES = {
   modeling: img("services/modeling.webp", 700, 467),
   educational_1: img("services/1.webp", 500, 500),
   miniatures_1: img("services/2.webp", 500, 500),
+  modeling_1: img("services/4.webp", 700, 467),
 };
 
 export const TOPICS = {
@@ -43,6 +44,7 @@ export const TOPICS = {
   modeling: img("topics/modeling-workspace.webp", 1100, 734),
   purpleVase: img("topics/purple-vase.webp", 1100, 734),
   gears_1: img("services/3.webp", 1100, 734),
+  plasticGuide_1: img("services/5.webp", 1200, 800),
 };
 
 export const BLOG = {

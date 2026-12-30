@@ -68,7 +68,7 @@ export const CLUSTERS = {
     lead: "Маєте лише ескіз, креслення чи зламану деталь? Створимо модель, яку можна одразу віддати на друк.",
     facts: ["STL / STEP", "За ескізом, кресленням або зразком"],
     hero: HEROES.modeling,
-    topic: { image: SERVICES.modeling, label: "3D-моделювання", caption: "Від креслення до точної геометрії" },
+    topic: { image: SERVICES.modeling_1, label: "3D-моделювання", caption: "Від креслення до точної геометрії" },
     heading: "Від задуму до файлу, готового до друку",
     blocks: [
       ["З чого можна почати", (
@@ -299,7 +299,7 @@ export const CLUSTERS = {
     lead: "Той самий файл із різних матеріалів — це різні вироби: один зігнеться на сонці, інший витримає роки надворі. Порівнюємо головні варіанти.",
     facts: ["PLA", "PETG", "ABS", "TPU", "Смола"],
     hero: HEROES.materials,
-    topic: { image: BLOG.plasticGuide, label: "Матеріали для 3D-друку", caption: "Філамент і вироби з нього" },
+    topic: { image: TOPICS.plasticGuide_1, label: "Матеріали для 3D-друку", caption: "Філамент і вироби з нього" },
     heading: "Який пластик для 3D-друку вибрати",
     blocks: [
       ["Порівняння матеріалів", (
